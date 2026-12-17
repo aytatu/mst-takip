@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MST Öğretmen" />
+  <title>MST – Öğretmen Takip ve Destek Sistemi</title>
+  <style>
+    :root {
+      --bg-peach: #FFDAB9;
+      --card-bg: #FFF9F2;
+      --royal-blue: #1E3A8A;
+      --accent-yellow: #FACC15;
+      --accent-yellow-press: #EAB308;
+      --nav-mint: #A7F3D0;
+      --nav-mint-active: #6EE7B7;
+      --teal: #0D9488;
+      --teal-dark: #0F766E;
+      --danger: #EF4444;
+      --danger-press: #DC2626;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border-soft: #E2D5C5;
+      --shadow: 0 4px 14px rgba(30, 58, 138, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 86px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-peach);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    header.app-header {
+      background: var(--royal-blue);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--accent-yellow);
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, filter 0.14s ease, background-color 0.14s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+      filter: brightness(0.9);
+    }
+
+    .btn-primary { background: var(--royal-blue); color: #FFFFFF; }
+    .btn-yellow { background: var(--accent-yellow); color: #0F172A; }
+    .btn-yellow:active { background: var(--accent-yellow-press); }
+    .btn-teal { background: var(--teal); color: #FFFFFF; }
+    .btn-teal:active { background: var(--teal-dark); }
+    .btn-danger { background: var(--danger); color: #FFFFFF; }
+    .btn-danger:active { background: var(--danger-press); }
+    .btn-outline { background: #FFFFFF; color: var(--royal-blue); border: 1.5px solid var(--royal-blue); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    main.container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--royal-blue);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .countdown-banner {
+      background: linear-gradient(135deg, var(--royal-blue) 0%, #1E40AF 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge-yellow {
+      background: var(--accent-yellow);
+      color: #0F172A;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .badge-teal {
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .timer-digits {
+      font-size: 40px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-yellow);
+      margin: 8px 0 4px 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-yellow);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--royal-blue);
+    }
+
+    .bulk-box {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .bulk-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #E2E8F0;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #EFF6FF;
+      color: var(--royal-blue);
+      font-weight: 800;
+    }
+
+    .seating-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .desk-slot {
+      background: #FFFFFF;
+      border: 2px dashed var(--teal);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .desk-slot.occupied {
+      border-style: solid;
+      border-color: var(--royal-blue);
+      background: #EFF6FF;
+    }
+
+    .student-chip {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--royal-blue);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: grab;
+    }
+
+    .student-chip.selected {
+      outline: 3px solid var(--accent-yellow);
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-mint);
+      border-top: 2px solid #34D399;
+      display: flex;
+      overflow-x: auto;
+      z-index: 50;
+      padding: 4px 6px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      flex: 1 0 auto;
+      min-width: 76px;
+      border: none;
+      background: transparent;
+      color: #064E3B;
+      padding: 7px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn:active {
+      background: var(--nav-mint-active);
+      transform: scale(0.96);
+    }
+
+    .nav-btn.active {
+      background: var(--royal-blue);
+      color: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      right: 16px;
+      background: var(--royal-blue);
+      color: #FFFFFF;
+      border-left: 5px solid var(--accent-yellow);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 100;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      display: none;
+      max-width: 340px;
+    }
+
+    .print-sheet {
+      background: #FFFFFF;
+      color: #000000;
+      padding: 20px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+    }
+
+    @media print {
+      body { background: #FFFFFF !important; padding: 0 !important; }
+      header.app-header, nav.bottom-nav, .no-print, .toast { display: none !important; }
+      main.container { max-width: 100% !important; padding: 0 !important; }
+      .card, .print-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-box">
+      <svg width="40" height="40" viewBox="0 0 100 100" aria-label="MST Logosu">
+        <circle cx="50" cy="50" r="46" fill="#FFDAB9" />
+        <path d="M44 12h12l2 8c3 .8 6 2 8.7 3.7l7-4.4 8.5 8.5-4.4 7c1.7 2.7 2.9 5.8 3.7 8.7l8 2v12l-8 2c-.8 3-2 6-3.7 8.7l4.4 7-8.5 8.5-7-4.4c-2.7 1.7-5.8 2.9-8.7 3.7l-2 8H44l-2-8c-3-.8-6-2-8.7-3.7l-7 4.4-8.5-8.5 4.4-7c1.7-2.7 2.9-5.8 3.7-8.7l-8-2V44l8-2c.8-3 2-6 3.7-8.7l-4.4-7 8.5-8.5 7 4.4c2.7-1.7 5.8-2.9 8.7-3.7z" fill="#1E3A8A" />
+        <circle cx="50" cy="50" r="24" fill="#FFDAB9" />
+        <circle cx="50" cy="50" r="20" fill="none" stroke="#0D9488" stroke-width="3.5" />
+        <path d="M35 39c0-8 6.7-14 15-14s15 6 15 14v11l5 5H30l5-5z" fill="#1E3A8A" />
+        <circle cx="50" cy="58" r="4.5" fill="#FACC15" />
+        <path d="M24 58c8-4 18-3 26 2 8-5 18-6 26-2v12c-8-3-18-2-26 3-8-5-18-6-26-3z" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.5" />
+      </svg>
+      <div>
+        <div class="brand-title">MST – Öğretmen Takip ve Destek Sistemi</div>
+        <div id="header-teacher-info" class="brand-sub">Çevrimdışı Çalışır • Öğretmen Listesi ve Öğrenci Yönetimi</div>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <button class="btn btn-yellow btn-sm" onclick="playSchoolBell('start')">🔔 Zil Çal</button>
+      <button class="btn btn-teal btn-sm" onclick="switchTab('print')">🖨️ Yazdır</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main class="container">
+    <!-- 1. ANA SAYFA -->
+    <section id="view-home" class="view active">
+      <div class="countdown-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <span id="live-status-badge" class="badge-yellow">DERS TAKİBİ</span>
+            <span id="live-clock-text" style="margin-left:8px; font-weight:700;">--:--:--</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-yellow btn-sm" onclick="toggleBellArmed()">
+              <span id="bell-armed-label">🔔 Otomatik Zil: Açık</span>
+            </button>
+            <button class="btn btn-teal btn-sm" onclick="openScheduleConfig()">⏱️ Ders / Teneffüs Saati</button>
+          </div>
+        </div>
+        <div id="countdown-digits" class="timer-digits">00:00</div>
+        <div id="countdown-subtitle" style="font-size:14px; font-weight:600;">Bugünkü ders çizelgesi yükleniyor...</div>
+        <div class="progress-track">
+          <div id="countdown-progress" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">
+            <span>📅 Günlük Ders ve Teneffüs Akışı</span>
+            <select id="home-day-select" onchange="renderHome()">
+              <option value="1">Pazartesi</option>
+              <option value="2">Salı</option>
+              <option value="3">Çarşamba</option>
+              <option value="4">Perşembe</option>
+              <option value="5">Cuma</option>
+            </select>
+          </h2>
+          <div id="home-timeline"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">📝 Kısa Notlar</h2>
+          <div class="form-row">
+            <input id="quick-note-input" type="text" placeholder="Kısa not ekle..." style="flex:1; min-width:160px;" />
+            <button class="btn btn-primary" onclick="addQuickNote()">Ekle</button>
+          </div>
+          <div id="quick-notes-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ÖĞRETMEN LİSTESİ VE PROGRAMI -->
+    <section id="view-teacher-schedule" class="view">
+      <div class="card">
+        <h2 class="card-title">
+          <span>👨‍🏫 Öğretmen Listesi (Tek Tek ve Toplu Veri Girişi)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-teal btn-sm" onclick="openScheduleConfig()">⏱️ Ders ve Teneffüs Saatleri</button>
+            <button class="btn btn-yellow btn-sm" onclick="syncAllData('Tüm veriler senkronize edildi.')">🔄 Senkronize Et</button>
+          </div>
+        </h2>
+
+        <div class="form-row">
+          <input id="tch-name" type="text" placeholder="Öğretmen Ad Soyad" style="flex:1; min-width:160px;" />
+          <input id="tch-branch" type="text" placeholder="Branş (Örn: Makine Teknolojisi)" style="flex:1; min-width:160px;" />
+          <input id="tch-homeroom" type="text" placeholder="Sınıf Öğretmenliği (Örn: 11MAKF)" style="width:145px;" />
+          <input id="tch-duty" type="text" placeholder="Nöbet Günü / Yeri" style="width:165px;" />
+          <input id="tch-phone" type="text" placeholder="Telefon" style="width:135px;" />
+          <button class="btn btn-primary" onclick="addTeacherSingle()">+ Öğretmen Ekle</button>
+        </div>
+
+        <div class="bulk-box">
+          <div style="font-weight:800; font-size:13px; color:var(--royal-blue); margin-bottom:4px;">
+            📥 Toplu Öğretmen Listesi Girişi (Satır Başına 1 Öğretmen)
+          </div>
+          <div class="bulk-hint">
+            Her satıra <strong>Ad Soyad; Branş; Sınıf Öğretmenliği; Nöbet; Telefon</strong> yazın (noktalı virgül <code>;</code>, virgül <code>,</code> veya Excel'den kopyaladığınız <code>Tab</code> ile ayırabilirsiniz).
+          </div>
+          <textarea id="bulk-teachers-input" oninput="previewBulkTeachers()" placeholder="Örn:&#10;Vedat Tuncer; Makine Teknolojisi; 11MAKF; Pazartesi / Atölye; 05320000001&#10;Ayşe Kaya; Elektrik-Elektronik; 10ELKA; Çarşamba / Koridor; 05330000002"></textarea>
+          <div id="bulk-teachers-preview" style="font-size:12px; font-weight:700; color:var(--teal-dark); margin:6px 0;"></div>
+          <div class="form-row" style="margin-top:8px; margin-bottom:0;">
+            <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px;">
+              <input id="tch-skip-dup" type="checkbox" checked /> Aynı isimli kaydı atla
+            </label>
+            <button class="btn btn-teal btn-sm" onclick="importBulkTeachers()">📥 Toplu Öğretmen Aktar</button>
+            <button class="btn btn-outline btn-sm" onclick="clearBulkTeachers()">Kutuyu Temizle</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto; margin-bottom:18px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>Branş</th>
+                <th>Sınıf Öğr.</th>
+                <th>Nöbet</th>
+                <th>Telefon</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="teachers-list-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title"><span>🗓️ Seçili Öğretmen Ders Programı Kayıtları</span></h3>
+        <div class="form-row">
+          <select id="lesson-day-input">
+            <option value="1">Pazartesi</option>
+            <option value="2">Salı</option>
+            <option value="3">Çarşamba</option>
+            <option value="4">Perşembe</option>
+            <option value="5">Cuma</option>
+          </select>
+          <select id="lesson-period-input"></select>
+          <input id="lesson-class-input" list="class-datalist" type="text" placeholder="Sınıf (Örn: 9MAKH)" style="width:130px;" />
+          <input id="lesson-subject-input" list="subject-datalist" type="text" placeholder="Ders Adı (Örn: 9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*)" style="flex:1; min-width:200px;" />
+          <datalist id="class-datalist"></datalist>
+          <datalist id="subject-datalist"></datalist>
+          <button class="btn btn-primary" onclick="addLessonFromForm()">+ Ders Ekle</button>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Gün</th>
+                <th>Saat</th>
+                <th>Sınıf</th>
+                <th>Ders</th>
+                <th>Sil</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-schedule-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SINIF DERS PROGRAMI -->
+    <section id="view-class-schedule" class="view">
+      <div class="card">
+        <h2 class="card-title">
+          <span>🗓️ Sınıf Bazlı Ders Programı</span>
+          <select id="schedule-class-filter" onchange="renderClassSchedule()"></select>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Gün</th>
+                <th>Saat</th>
+                <th>Sınıf</th>
+                <th>Ders</th>
+                <th>Sil</th>
+              </tr>
+            </thead>
+            <tbody id="class-schedule-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SINIFLAR -->
+    <section id="view-classes" class="view">
+      <div class="card">
+        <h2 class="card-title">🏫 Sınıflar ve Atölyeler</h2>
+        <div class="form-row">
+          <input id="new-class-name" type="text" placeholder="Sınıf adı (Örn: 9MAKH)" />
+          <input id="new-class-room" type="text" placeholder="Derslik / Atölye" />
+          <input id="new-class-note" type="text" placeholder="Not" style="flex:1; min-width:160px;" />
+          <button class="btn btn-primary" onclick="addClassItem()">Sınıf Ekle</button>
+        </div>
+        <div id="classes-list"></div>
+      </div>
+    </section>
+
+    <!-- 5. ÖĞRENCİ LİSTESİ -->
+    <section id="view-students" class="view">
+      <div class="card">
+        <h2 class="card-title">
+          <span>🎒 Öğrenci Listesi (Tek Tek ve Toplu Veri Girişi)</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="student-class-select" onchange="renderStudents()"></select>
+            <button class="btn btn-teal btn-sm" onclick="switchTab('print')">🖨️ Yazdır / Kopyala</button>
+          </div>
+        </h2>
+
+        <div class="form-row">
+          <input id="stu-no" type="text" placeholder="Okul No" style="width:105px;" />
+          <input id="stu-name" type="text" placeholder="Öğrenci Ad Soyad" style="flex:1; min-width:170px;" />
+          <input id="stu-parent" type="text" placeholder="Veli Ad Soyad" style="min-width:145px;" />
+          <input id="stu-phone" type="text" placeholder="Veli Tel (05xx...)" style="min-width:140px;" />
+          <button class="btn btn-primary" onclick="addStudent()">+ Öğrenci Ekle</button>
+        </div>
+
+        <div class="bulk-box">
+          <div style="font-weight:800; font-size:13px; color:var(--royal-blue); margin-bottom:4px;">
+            📥 Akıllı Toplu Öğrenci Listesi Girişi (Seçili Sınıfa Çoklu Ekle)
+          </div>
+          <div class="bulk-hint">
+            Her satıra <strong>Okul No, Ad, Soyad</strong> (örn: <code>1081, Eymen, Tel</code>), <strong>Okul No; Ad Soyad; Veli; Telefon</strong> veya Excel/e-Okul kopyası yapıştırabilirsiniz.
+          </div>
+          <textarea id="bulk-students-input" oninput="previewBulkStudents()" placeholder="Örn:&#10;1081, Eymen, Tel&#10;1622, Fethican, Çabşek&#10;2803; Furkan Eytmiş; Veli Adı; 05320001122"></textarea>
+          <div id="bulk-students-preview" style="font-size:12px; font-weight:700; color:var(--teal-dark); margin:6px 0;"></div>
+          <div class="form-row" style="margin-top:8px; margin-bottom:0;">
+            <label style="font-size:12px; font-weight:700; display:flex; align-items:center; gap:5px;">
+              <input id="stu-skip-dup" type="checkbox" checked /> Aynı no/isimli öğrenciyi atla
+            </label>
+            <button class="btn btn-teal btn-sm" onclick="importBulkStudents()">📥 Toplu Öğrenci Aktar</button>
+            <button class="btn btn-outline btn-sm" onclick="clearBulkStudents()">Kutuyu Temizle</button>
+          </div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Ad Soyad</th>
+                <th>Yoklama</th>
+                <th>Not</th>
+                <th>Davranış / Açıklama</th>
+                <th>Veli</th>
+                <th>Sil</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. OTURMA DÜZENİ -->
+    <section id="view-seating" class="view">
+      <div class="card">
+        <h2 class="card-title">
+          <span>🪑 Oturma Düzeni</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="seating-class-select" onchange="renderSeating()"></select>
+            <button class="btn btn-yellow btn-sm" onclick="autoFillSeating()">Otomatik Yerleştir</button>
+            <button class="btn btn-danger btn-sm" onclick="clearSeating()">Temizle</button>
+          </div>
+        </h2>
+        <div id="seating-unassigned" class="form-row" style="background:#FFFBEB; padding:10px; border-radius:10px; border:1px solid #FDE68A;"></div>
+        <div id="seating-grid" class="seating-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. ATÖLYE İSG -->
+    <section id="view-workshop" class="view">
+      <div class="card">
+        <h2 class="card-title">🛠️ Atölye İSG Kontrol Listesi</h2>
+        <div class="form-row">
+          <input id="new-isg-text" type="text" placeholder="Yeni İSG kontrol maddesi..." style="flex:1; min-width:200px;" />
+          <button class="btn btn-primary" onclick="addIsgItem()">Ekle</button>
+        </div>
+        <div id="isg-list"></div>
+      </div>
+    </section>
+
+    <!-- 8. YAZDIR / LİSTE -->
+    <section id="view-print" class="view">
+      <div class="card">
+        <h2 class="card-title no-print">
+          <span>🖨️ A4 Yazdır / Kopyala</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="print-class-select" onchange="renderPrintSheet()"></select>
+            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Yazdır</button>
+            <button class="btn btn-teal btn-sm" onclick="copyForExcel()">📊 Excel Kopyala</button>
+            <button class="btn btn-yellow btn-sm" onclick="copyForWhatsapp()">💬 WhatsApp Kopyala</button>
+          </div>
+        </h2>
+        <div id="print-sheet" class="print-sheet"></div>
+      </div>
+    </section>
+
+    <!-- 9. YEDEK & AYARLAR -->
+    <section id="view-settings" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">📦 Yedekleme ve Aktarım</h2>
+          <div class="form-row">
+            <button class="btn btn-primary" onclick="exportBackupJson()">⬇️ Yedek İndir (.json)</button>
+            <label class="btn btn-teal" style="cursor:pointer;">
+              ⬆️ Yedek Geri Yükle
+              <input type="file" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)" />
+            </label>
+          </div>
+          <div class="form-row">
+            <button class="btn btn-danger btn-sm" onclick="resetAllData()">🗑️ Tüm Verileri Sıfırla</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">⚙️ Okul ve Zil Ayarları</h2>
+          <div class="form-row">
+            <input id="cfg-school-name" type="text" placeholder="Okul Adı" style="width:100%;" onchange="saveConfig()" />
+          </div>
+          <div class="form-row">
+            <input id="cfg-teacher-name" type="text" placeholder="Aktif Öğretmen Ad Soyad" style="flex:1;" onchange="saveConfig()" />
+            <input id="cfg-teacher-branch" type="text" placeholder="Branş" style="flex:1;" onchange="saveConfig()" />
+          </div>
+          <div class="form-row">
+            <select id="cfg-bell-tone" onchange="saveConfig()">
+              <option value="bell">Mekanik Okul Zili</option>
+              <option value="melody">Melodik Zil</option>
+              <option value="digital">Dijital Uyarı</option>
+            </select>
+            <input id="cfg-bell-volume" type="range" min="0.1" max="1" step="0.1" onchange="saveConfig()" />
+            <button class="btn btn-yellow btn-sm" onclick="playSchoolBell('start')">Test Et</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Ders ve Teneffüs Saatleri Modal -->
+  <div id="time-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:90; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:680px; width:100%; max-height:88vh; overflow-y:auto; margin:0;">
+      <h2 class="card-title">
+        <span>⏱️ Ders Giriş, Bitiş ve Teneffüs Saatleri</span>
+        <button class="btn btn-danger btn-sm" onclick="closeScheduleConfig()">Kapat</button>
+      </h2>
+      <div class="form-row">
+        <div>
+          <div style="font-size:12px; font-weight:700;">İlk Ders Başlangıcı</div>
+          <input id="gen-start-time" type="time" value="08:45" />
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700;">Ders Süresi (dk)</div>
+          <input id="gen-lesson-min" type="number" min="20" max="90" value="40" style="width:85px;" />
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700;">Teneffüs (dk)</div>
+          <input id="gen-break-min" type="number" min="0" max="30" value="10" style="width:85px;" />
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700;">Öğle Arası (dk)</div>
+          <input id="gen-lunch-min" type="number" min="0" max="90" value="40" style="width:85px;" />
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700;">Kaç Ders Sonra Öğle?</div>
+          <input id="gen-lunch-after" type="number" min="1" max="10" value="5" style="width:95px;" />
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:700;">Günlük Ders</div>
+          <input id="gen-period-count" type="number" min="1" max="12" value="11" style="width:85px;" />
+        </div>
+      </div>
+      <div class="form-row">
+        <button class="btn btn-teal" onclick="recalculatePeriods()">Otomatik Hesapla ve Uygula</button>
+      </div>
+      <div id="individual-periods-list"></div>
+      <div class="form-row" style="justify-content:flex-end; margin-top:12px;">
+        <button class="btn btn-primary" onclick="savePeriodsFromModal()">Saatleri Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Özel Onay Kutusu (confirm() yerine) -->
+  <div id="confirm-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:110; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:360px; width:100%; margin:0; text-align:center;">
+      <div style="font-size:16px; font-weight:800; color:var(--royal-blue); margin-bottom:10px;">Tüm Verileri Sıfırla</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Kaydedilmiş tüm değişiklikler silinecek ve ön-yüklü liste geri getirilecek. Emin misiniz?</div>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="closeResetModal()">Vazgeç</button>
+        <button class="btn btn-danger btn-sm" onclick="confirmResetAllData()">Evet, Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav no-print">
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠<span>Ana Sayfa</span></button>
+    <button class="nav-btn" data-tab="teacher-schedule" onclick="switchTab('teacher-schedule')">👨‍🏫<span>Öğr. & Prog.</span></button>
+    <button class="nav-btn" data-tab="class-schedule" onclick="switchTab('class-schedule')">🗓️<span>Sınıf Prog.</span></button>
+    <button class="nav-btn" data-tab="classes" onclick="switchTab('classes')">🏫<span>Sınıflar</span></button>
+    <button class="nav-btn" data-tab="students" onclick="switchTab('students')">🎒<span>Öğrenciler</span></button>
+    <button class="nav-btn" data-tab="seating" onclick="switchTab('seating')">🪑<span>Oturma</span></button>
+    <button class="nav-btn" data-tab="workshop" onclick="switchTab('workshop')">🛠️<span>Atölye</span></button>
+    <button class="nav-btn" data-tab="print" onclick="switchTab('print')">🖨️<span>Yazdır</span></button>
+    <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️<span>Ayarlar</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "MST_OGRETMEN_SISTEMI_V3";
+    let selectedSeatingStudentId = null;
+    let audioCtx = null;
+    let lastTriggeredKey = "";
+
+    const PRELOADED_ROSTERS = {
+      "9MAKF": [
+        ["1081", "Eymen Tel"], ["1622", "Fethican Çabşek"], ["2803", "Furkan Eytmiş"], ["2817", "Furkan Çiftçi"],
+        ["2925", "Esat Çiftçi"], ["2927", "Kayra Gülçetin"], ["2929", "Kayra Musab Yardımcı"], ["2930", "Mehmet Ali Aygün"],
+        ["2931", "Muhammet Ali Adıgüzel"], ["2935", "Muhammed Asaf Arda"], ["2949", "Muhammed Emin Aydoğan"], ["2953", "Murat Ata"],
+        ["2954", "Mustafa Sıdar"], ["2956", "Ömer Faruk Akbulut"], ["2957", "Seyyit Taha Levent"], ["2958", "Yakup Eren Şara"],
+        ["2959", "Yasin Eren Eğri"], ["2960", "Yusuf Fazlı Karabacak"], ["2964", "Yusuf Hacımahmutoğlu"], ["2973", "Aras Buğra Baykara"],
+        ["2974", "Muhammed Hamza Şahin"], ["2975", "Toprak İsmail Yeşiloğlu"], ["3650", "Miraç Yılmaz"], ["3683", "Yunus Eymen Urkaç"],
+        ["4405", "Ahmet Eren Gürsu"], ["4406", "Hüseyin Çınar Duru"], ["4420", "Ensar Şaşı"], ["4583", "Muhammed Muaz Uysal"],
+        ["4599", "Ömer Faruk Akay"]
+      ],
+      "9MAKG": [
+        ["1306", "Yusuf Sünnetçi"], ["1546", "Yasin Süleyman Büyükütelli"], ["3833", "Rüzgar Emir Maral"], ["3840", "Mehmet Akif Holoğlup"],
+        ["3842", "Yiğithan Şentürk"], ["3843", "Enes Bayram"], ["3844", "Berat Tüyran"], ["4172", "Ebubekir Tıraş"],
+        ["4173", "Muhammet Cihanbey"], ["4175", "Muhammet Aybars Gülden"], ["4180", "Veysel Arde"], ["4207", "Muhammet Haktan Karadağ"],
+        ["4229", "Ozan Can Bal"], ["4235", "Mert Ali Kaya"], ["4239", "Muhammet Emin Koşal"], ["4248", "Ali Asaf Kocabalkan"],
+        ["4263", "Eymen Karakayalı"], ["4273", "Hamza Efe Erol"], ["4287", "Bilal Bayraklı"], ["4288", "Burak Keskin"],
+        ["4295", "Yusuf Cihan"], ["4301", "Yunus Emre Başyigit"], ["4302", "Ege Miraç Çamlı"], ["4303", "Alperen Akkurt"],
+        ["4305", "Muhammed Emir Gürsoy"], ["4309", "Muhammed Emin Topuz"], ["4380", "Bedirhan Coşar"], ["4416", "Mustafa Bera Erden"],
+        ["4417", "Abdulsamet Başibüyük"], ["5501", "Muhammed Emir Aydın"]
+      ],
+      "9MAKH": [
+        ["85", "Mehmet Esad Yeşilfidan"], ["1227", "Eymen Efe Tokur"], ["1316", "Kıvanç Öngün"], ["1586", "Eyüphan Aydın"],
+        ["1901", "Ali Ömer Şener"], ["1920", "Ahmet Erdem Seflek"], ["2056", "Çınar Üstün"], ["3805", "Berat Zeybek"],
+        ["3982", "Yunus Eren Günay"], ["4171", "Fatih Eymen Yanal"], ["4212", "Eren Kara"], ["4357", "Melike Nisa Türkel"],
+        ["4363", "Yunus Emre Tunçdemir"], ["4364", "Muhammed Kaan Akyüz"], ["4422", "Muhammed Eren Kurt"], ["4423", "Harun Reşit Bulut"],
+        ["4425", "Furkan Muhammed Cengiz"], ["4426", "Yusuf İslam Kartal"], ["4429", "Halil Akkaya"], ["4430", "Berat Saltık"],
+        ["4432", "Bulut Armağan"], ["4434", "Muhammed Emre Emek"], ["4443", "Mustafa Aygan"], ["4524", "Salih Kaya"],
+        ["4525", "Asaf Yaşar Tunçel"], ["4594", "Yusuf Korkut"], ["4601", "Abdurrahman Celep"], ["5012", "Burak Alabay"],
+        ["5016", "Emir Duran"], ["5502", "Yunusemre Çakır"]
+      ]
+    };
+
+    function buildInitialStudents() {
+      const out = [];
+      Object.entries(PRELOADED_ROSTERS).forEach(([className, rows]) => {
+        rows.forEach(([no, name], idx) => {
+          out.push({
+            id: `pre_${className}_${idx}`,
+            className,
+            no,
+            name,
+            present: true,
+            grade: "",
+            behavior: "",
+            parent: "",
+            phone: ""
+          });
+        });
+      });
+      return out;
+    }
+
+    function defaultState() {
+      return {
+        config: {
+          schoolName: "Özel İkitelli OSB Mesleki ve Teknik Anadolu Lisesi",
+          teacherName: "Vedat Tuncer",
+          teacherBranch: "Makine Teknolojisi",
+          bellTone: "bell",
+          bellVolume: 0.7,
+          bellArmed: true
+        },
+        teachers: [
+          { id: "t1", name: "Vedat Tuncer", branch: "Makine Teknolojisi", homeroom: "11MAKF", duty: "-", phone: "" }
+        ],
+        periods: [
+          { no: 1, start: "08:45", end: "09:25", breakAfter: 10 },
+          { no: 2, start: "09:35", end: "10:15", breakAfter: 10 },
+          { no: 3, start: "10:25", end: "11:05", breakAfter: 10 },
+          { no: 4, start: "11:15", end: "11:55", breakAfter: 5 },
+          { no: 5, start: "12:00", end: "12:40", breakAfter: 40 },
+          { no: 6, start: "13:20", end: "14:00", breakAfter: 10 },
+          { no: 7, start: "14:10", end: "14:50", breakAfter: 10 },
+          { no: 8, start: "15:00", end: "15:40", breakAfter: 10 },
+          { no: 9, start: "15:50", end: "16:30", breakAfter: 10 },
+          { no: 10, start: "16:40", end: "17:20", breakAfter: 10 },
+          { no: 11, start: "17:30", end: "18:10", breakAfter: 0 }
+        ],
+        classes: [
+          { id: "c4", name: "9MAKF", room: "Temel İmalat Atölyesi", note: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" },
+          { id: "c3", name: "9MAKG", room: "Temel İmalat Atölyesi", note: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" },
+          { id: "c1", name: "9MAKH", room: "Temel İmalat Atölyesi", note: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" },
+          { id: "c2", name: "9MAKI", room: "Temel İmalat Atölyesi", note: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" },
+          { id: "c5", name: "12MAKE", room: "Hidrolik Pnömatik Atölyesi", note: "12HPN - HİDROLİK PNÖMATİK" },
+          { id: "c6", name: "12MAKC", room: "Makine Atölyesi", note: "12HPN / MAKEL" },
+          { id: "c7", name: "11MAKF", room: "Sınıf Öğretmenliği", note: "Sınıf Öğretmenliği Grubu" }
+        ],
+        lessons: [
+          ...[1,2,3,4,5,6,7,8].map(p => ({ id: "l_pzt_" + p, day: 1, period: p, className: "9MAKH", subject: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" })),
+          { id: "l_pzt_9", day: 1, period: 9, className: "12MAKE", subject: "12HPN - HİDROLİK PNÖMATİK" },
+          ...[1,2,3,4,5,6,7,8].map(p => ({ id: "l_sal_" + p, day: 2, period: p, className: "9MAKI", subject: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" })),
+          { id: "l_sal_9", day: 2, period: 9, className: "12MAKE", subject: "12HPN - HİDROLİK PNÖMATİK" },
+          ...[2,3,4,5,6,7,8,9].map(p => ({ id: "l_car_" + p, day: 3, period: p, className: "9MAKG", subject: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" })),
+          ...[1,2,3,4,5,6,7,8].map(p => ({ id: "l_prs_" + p, day: 4, period: p, className: "9MAKF", subject: "9TİŞ - TEMEL İMALAT İŞLEMLERİ 9*" })),
+          { id: "l_prs_9", day: 4, period: 9, className: "12MAKC", subject: "12HPN - HİDROLİK PNÖMATİK" },
+          { id: "l_cum_1", day: 5, period: 1, className: "12MAKC", subject: "MAKEL - 12 MAKİNA ELEMANLARI" },
+          { id: "l_cum_2", day: 5, period: 2, className: "12MAKC", subject: "MAKEL - 12 MAKİNA ELEMANLARI" },
+          { id: "l_cum_3", day: 5, period: 3, className: "12MAKC", subject: "12HPN - HİDROLİK PNÖMATİK" }
+        ],
+        students: buildInitialStudents(),
+        seating: {},
+        isgItems: [
+          { id: "i1", text: "Tezgah acil durdurma butonları kontrol edildi", done: true },
+          { id: "i2", text: "Koruyucu gözlük ve önlük kullanımı sağlandı", done: true }
+        ],
+        quickNotes: [
+          { id: "n1", text: "9MAKF, 9MAKG ve 9MAKH öğrenci listeleri yüklendi" }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return Object.assign(defaultState(), JSON.parse(raw));
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function copyTextSafe(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (successMsg) showToast(successMsg);
+      } catch (e) {
+        showToast("Kopyalama başarısız oldu.");
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + tabName);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabName));
+      renderAll();
+    }
+
+    function playSchoolBell(type = "start") {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const vol = Number(state.config.bellVolume || 0.7);
+        const tone = state.config.bellTone || "bell";
+        const now = audioCtx.currentTime;
+        const freqs = type === "break" ? [660, 523.25] : tone === "melody" ? [523.25, 659.25, 783.99] : [784, 784, 988];
+        freqs.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = tone === "digital" ? "square" : "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.24);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.24);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.02, vol * 0.35), now + idx * 0.24 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.24 + 0.21);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.24);
+          osc.stop(now + idx * 0.24 + 0.22);
+        });
+        showToast(type === "break" ? "🔔 Teneffüs zili çaldı!" : "🔔 Ders zili çaldı!");
+      } catch (e) {
+        showToast("🔔 Zil tetiklendi.");
+      }
+    }
+
+    function toggleBellArmed() {
+      state.config.bellArmed = !state.config.bellArmed;
+      saveState();
+      renderHome();
+    }
+
+    function timeToSec(hhmm) {
+      const [h, m] = (hhmm || "08:00").split(":").map(Number);
+      return (h || 0) * 3600 + (m || 0) * 60;
+    }
+
+    function minToHHMM(totalMin) {
+      const clamped = ((totalMin % 1440) + 1440) % 1440;
+      return `${String(Math.floor(clamped / 60)).padStart(2, "0")}:${String(clamped % 60).padStart(2, "0")}`;
+    }
+
+    function formatCountdown(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function openScheduleConfig() {
+      renderPeriodEditor();
+      document.getElementById("time-modal").style.display = "flex";
+    }
+
+    function closeScheduleConfig() {
+      document.getElementById("time-modal").style.display = "none";
+    }
+
+    function recalculatePeriods() {
+      const startStr = document.getElementById("gen-start-time").value || "08:45";
+      const lessonMin = Math.max(15, Number(document.getElementById("gen-lesson-min").value || 40));
+      const breakMin = Math.max(0, Number(document.getElementById("gen-break-min").value || 10));
+      const lunchMin = Math.max(0, Number(document.getElementById("gen-lunch-min").value || 40));
+      const lunchAfter = Math.max(1, Number(document.getElementById("gen-lunch-after").value || 5));
+      const count = Math.max(1, Math.min(12, Number(document.getElementById("gen-period-count").value || 11)));
+      const [sh, sm] = startStr.split(":").map(Number);
+      let cursor = sh * 60 + sm;
+      const nextPeriods = [];
+      for (let i = 1; i <= count; i++) {
+        const start = minToHHMM(cursor);
+        cursor += lessonMin;
+        const end = minToHHMM(cursor);
+        const gap = i === count ? 0 : (i === lunchAfter ? lunchMin : breakMin);
+        nextPeriods.push({ no: i, start, end, breakAfter: gap });
+        cursor += gap;
+      }
+      state.periods = nextPeriods;
+      renderPeriodEditor();
+      showToast("Saatler hesaplandı.");
+    }
+
+    function renderPeriodEditor() {
+      const wrap = document.getElementById("individual-periods-list");
+      wrap.innerHTML = state.periods.map((p, idx) => `
+        <div class="form-row" style="align-items:center; background:#FFFFFF; padding:8px; border-radius:8px; border:1px solid #E2E8F0;">
+          <strong style="width:72px;">${p.no}. Ders</strong>
+          <input type="time" id="p-start-${idx}" value="${p.start}" />
+          <span>–</span>
+          <input type="time" id="p-end-${idx}" value="${p.end}" />
+          <span style="font-size:12px;">Ara (dk):</span>
+          <input type="number" id="p-break-${idx}" min="0" max="120" value="${p.breakAfter}" style="width:70px;" />
+        </div>
+      `).join("");
+    }
+
+    function savePeriodsFromModal() {
+      state.periods = state.periods.map((p, idx) => ({
+        no: p.no,
+        start: document.getElementById(`p-start-${idx}`).value || p.start,
+        end: document.getElementById(`p-end-${idx}`).value || p.end,
+        breakAfter: Math.max(0, Number(document.getElementById(`p-break-${idx}`).value || 0))
+      }));
+      closeScheduleConfig();
+      syncAllData("Ders ve teneffüs saatleri kaydedildi.");
+    }
+
+    function tickLiveClock() {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      const clockEl = document.getElementById("live-clock-text");
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString("tr-TR");
+
+      let activeMode = "BEKLEME";
+      let remaining = 0;
+      let progressPct = 0;
+      let subtitle = "Bugün için tanımlı aktif ders aralığı dışında.";
+
+      for (const p of state.periods) {
+        const sSec = timeToSec(p.start);
+        const eSec = timeToSec(p.end);
+        const bEndSec = eSec + Number(p.breakAfter || 0) * 60;
+        if (nowSec >= sSec && nowSec < eSec) {
+          activeMode = "DERS";
+          remaining = eSec - nowSec;
+          progressPct = ((nowSec - sSec) / Math.max(1, eSec - sSec)) * 100;
+          subtitle = `${p.no}. Ders (${p.start} - ${p.end}) • Ders bitimine kalan`;
+          break;
+        } else if (p.breakAfter > 0 && nowSec >= eSec && nowSec < bEndSec) {
+          activeMode = "TENEFFÜS";
+          remaining = bEndSec - nowSec;
+          progressPct = ((nowSec - eSec) / Math.max(1, bEndSec - eSec)) * 100;
+          subtitle = `${p.no}. Ders sonrası ara (${p.end} - ${minToHHMM(Math.floor(bEndSec / 60))}) • Zil sesine kalan`;
+          break;
+        }
+      }
+
+      const badge = document.getElementById("live-status-badge");
+      const digits = document.getElementById("countdown-digits");
+      const subEl = document.getElementById("countdown-subtitle");
+      const bar = document.getElementById("countdown-progress");
+      if (badge) {
+        badge.textContent = activeMode === "DERS" ? "DERS SÜRÜYOR" : activeMode === "TENEFFÜS" ? "TENEFFÜS / ARA" : "ZİL TAKİBİ";
+        badge.className = activeMode === "TENEFFÜS" ? "badge-teal" : "badge-yellow";
+      }
+      if (digits) digits.textContent = formatCountdown(remaining);
+      if (subEl) subEl.textContent = subtitle;
+      if (bar) bar.style.width = `${Math.min(100, Math.max(0, progressPct))}%`;
+
+      if (state.config.bellArmed && now.getSeconds() === 0) {
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        for (const p of state.periods) {
+          if (hhmm === p.start && lastTriggeredKey !== `start-${p.no}-${hhmm}`) {
+            lastTriggeredKey = `start-${p.no}-${hhmm}`;
+            playSchoolBell("start");
+          } else if (hhmm === p.end && p.breakAfter > 0 && lastTriggeredKey !== `break-${p.no}-${hhmm}`) {
+            lastTriggeredKey = `break-${p.no}-${hhmm}`;
+            playSchoolBell("break");
+          }
+        }
+      }
+    }
+
+    function renderHome() {
+      const armedLabel = document.getElementById("bell-armed-label");
+      if (armedLabel) armedLabel.textContent = state.config.bellArmed ? "🔔 Otomatik Zil: Açık" : "🔕 Otomatik Zil: Kapalı";
+      const daySelect = document.getElementById("home-day-select");
+      if (!daySelect.dataset.initialized) {
+        const d = new Date().getDay();
+        daySelect.value = d >= 1 && d <= 5 ? String(d) : "1";
+        daySelect.dataset.initialized = "1";
+      }
+      const selectedDay = Number(daySelect.value || 1);
+      const dayLessons = state.lessons.filter(l => Number(l.day) === selectedDay);
+      document.getElementById("home-timeline").innerHTML = state.periods.map(p => {
+        const found = dayLessons.find(l => Number(l.period) === Number(p.no));
+        return `
+          <div style="padding:9px; border-bottom:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <strong>${p.no}. Ders (${p.start} - ${p.end})</strong>
+              <div style="font-size:13px; color:${found ? "var(--royal-blue)" : "var(--text-muted)"}; font-weight:${found ? "700" : "400"};">
+                ${found ? `${found.className} — ${found.subject}` : "Boş"}
+              </div>
+              ${p.breakAfter > 0 ? `<div style="font-size:11px; color:var(--teal-dark);">Ara: ${p.breakAfter} dk</div>` : ""}
+            </div>
+            ${found ? `<button class="btn btn-outline btn-sm" onclick="quickAttendance('${escapeAttr(found.className)}')">Yoklama</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("quick-notes-list").innerHTML = state.quickNotes.map(n => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:9px; margin-bottom:8px;">
+          <span style="font-size:13px;">${escapeHtml(n.text)}</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteQuickNote('${n.id}')">Sil</button>
+        </div>
+      `).join("") || `<div style="font-size:13px; color:var(--text-muted);">Kısa not yok.</div>`;
+    }
+
+    function addQuickNote() {
+      const inp = document.getElementById("quick-note-input");
+      if (!inp.value.trim()) return;
+      state.quickNotes.unshift({ id: "n_" + Date.now(), text: inp.value.trim() });
+      inp.value = "";
+      syncAllData("Not eklendi.");
+    }
+
+    function deleteQuickNote(id) {
+      state.quickNotes = state.quickNotes.filter(n => n.id !== id);
+      syncAllData("Not silindi.");
+    }
+
+    function quickAttendance(className) {
+      document.getElementById("student-class-select").value = className;
+      switchTab("students");
+    }
+
+    const HEADER_NOISE_REGEX = /^(s\.?\s*no|sıra\s*no|öğrenci\s*no|okul\s*no|no|adı\s*soyadı|ad\s*soyad|soyadı|cinsiyeti?|tc|branşı?|görevi|telefon|veli|durum|açıklama)$/i;
+
+    function parseDelimitedLine(line) {
+      if (line.includes("\t")) return line.split("\t").map(s => s.trim()).filter(Boolean);
+      if (line.includes(";")) return line.split(";").map(s => s.trim()).filter(Boolean);
+      if (line.includes("|")) return line.split("|").map(s => s.trim()).filter(Boolean);
+      if (line.includes(",")) return line.split(",").map(s => s.trim()).filter(Boolean);
+      return [line.trim()];
+    }
+
+    function parseSmartStudentLines(rawText) {
+      const lines = (rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+      for (const line of lines) {
+        if (HEADER_NOISE_REGEX.test(line)) continue;
+        let parts = parseDelimitedLine(line);
+        if (parts.length === 1) {
+          const single = parts[0];
+          const m2 = single.match(/^(\d{1,2})[\.\)\-\s]+(\d{2,6})\s+(.+)$/);
+          const m1 = single.match(/^(\d{1,6})[\.\)\-\s]+([A-Za-zÇĞİÖŞÜçğıöşü].+)$/);
+          if (m2) parts = [m2[2], m2[3]];
+          else if (m1) parts = [m1[1], m1[2]];
+        }
+        if (parts.length >= 3 && /^\d{1,2}$/.test(parts[0]) && /^\d{2,6}$/.test(parts[1])) {
+          parts = parts.slice(1);
+        }
+        parts = parts.filter(c => !/^\d{11}$/.test(c));
+
+        let no = "-", name = "", parent = "", phone = "";
+        if (parts.length === 1) {
+          name = parts[0];
+        } else if (/^\d{1,6}$/.test(parts[0])) {
+          no = parts[0];
+          const rest = parts.slice(1).filter(c => !/^(erkek|kız|kiz|e|k|var|yok|aktif)$/i.test(c));
+          if (rest.length >= 2 && !/0?5\d{2}/.test(rest[1]) && !rest[1].includes(" ")) {
+            name = `${rest[0]} ${rest[1]}`.trim();
+            parent = rest[2] || "";
+            phone = rest.find(c => /0?5\d{2}[\s\-]?\d{3}/.test(c)) || rest[3] || "";
+          } else {
+            name = rest[0] || "";
+            parent = rest[1] || "";
+            phone = rest.find(c => /0?5\d{2}[\s\-]?\d{3}/.test(c)) || rest[2] || "";
+          }
+        } else {
+          name = parts[0];
+          const numCell = parts.slice(1).find(c => /^\d{1,6}$/.test(c));
+          if (numCell) no = numCell;
+          const rest = parts.slice(1).filter(c => c !== numCell && !/^(erkek|kız|kiz|e|k)$/i.test(c));
+          parent = rest[0] || "";
+          phone = rest.find(c => /0?5\d{2}[\s\-]?\d{3}/.test(c)) || rest[1] || "";
+        }
+        name = name.replace(/\s+(erkek|kız|kiz)$/i, "").trim();
+        if (!name || HEADER_NOISE_REGEX.test(name) || /^\d+$/.test(name)) continue;
+        results.push({ no, name, parent, phone });
+      }
+      return results;
+    }
+
+    function parseSmartTeacherLines(rawText) {
+      const lines = (rawText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const results = [];
+      for (const line of lines) {
+        if (HEADER_NOISE_REGEX.test(line)) continue;
+        let parts = parseDelimitedLine(line);
+        if (parts.length === 1) parts = [parts[0].replace(/^\d{1,3}[\.\)\-\s]+/, "").trim()];
+        else if (/^\d{1,3}$/.test(parts[0])) parts = parts.slice(1);
+        parts = parts.filter(c => !/^\d{11}$/.test(c));
+        const name = (parts[0] || "").trim();
+        if (!name || HEADER_NOISE_REGEX.test(name) || /^\d+$/.test(name)) continue;
+        const phoneCell = parts.slice(1).find(c => /0?5\d{2}[\s\-]?\d{3}/.test(c)) || "";
+        const rest = parts.slice(1).filter(c => c !== phoneCell);
+        results.push({
+          name,
+          branch: rest[0] || state.config.teacherBranch,
+          homeroom: rest[1] || "-",
+          duty: rest[2] || "-",
+          phone: phoneCell
+        });
+      }
+      return results;
+    }
+
+    function addTeacherSingle() {
+      const name = document.getElementById("tch-name").value.trim();
+      const branch = document.getElementById("tch-branch").value.trim();
+      const homeroom = document.getElementById("tch-homeroom").value.trim();
+      const duty = document.getElementById("tch-duty").value.trim();
+      const phone = document.getElementById("tch-phone").value.trim();
+      if (!name) { showToast("Lütfen öğretmen adı girin."); return; }
+      state.teachers.push({
+        id: "t_" + Date.now(),
+        name,
+        branch: branch || state.config.teacherBranch,
+        homeroom: homeroom || "-",
+        duty: duty || "-",
+        phone: phone || ""
+      });
+      state.config.teacherName = name;
+      if (branch) state.config.teacherBranch = branch;
+      ["tch-name", "tch-branch", "tch-homeroom", "tch-duty", "tch-phone"].forEach(id => { document.getElementById(id).value = ""; });
+      syncAllData("Öğretmen eklendi ve senkronize edildi.");
+    }
+
+    function previewBulkTeachers() {
+      const parsed = parseSmartTeacherLines(document.getElementById("bulk-teachers-input").value);
+      document.getElementById("bulk-teachers-preview").textContent = parsed.length
+        ? `Algılanan öğretmen kaydı: ${parsed.length} kişi (${parsed.slice(0, 3).map(x => x.name).join(", ")})`
+        : "";
+    }
+
+    function importBulkTeachers() {
+      const parsed = parseSmartTeacherLines(document.getElementById("bulk-teachers-input").value);
+      const skipDup = document.getElementById("tch-skip-dup").checked;
+      if (!parsed.length) { showToast("Yapıştırılacak öğretmen satırı bulunamadı."); return; }
+      let added = 0;
+      parsed.forEach((item, idx) => {
+        if (skipDup && state.teachers.some(t => t.name.toLowerCase() === item.name.toLowerCase())) return;
+        state.teachers.push({ id: "t_" + Date.now() + "_" + idx, ...item });
+        added++;
+      });
+      document.getElementById("bulk-teachers-input").value = "";
+      document.getElementById("bulk-teachers-preview").textContent = "";
+      syncAllData(`${added} öğretmen toplu olarak eklendi.`);
+    }
+
+    function clearBulkTeachers() {
+      document.getElementById("bulk-teachers-input").value = "";
+      document.getElementById("bulk-teachers-preview").textContent = "";
+    }
+
+    function selectActiveTeacher(id) {
+      const t = state.teachers.find(x => x.id === id);
+      if (!t) return;
+      state.config.teacherName = t.name;
+      if (t.branch) state.config.teacherBranch = t.branch;
+      syncAllData(`Aktif öğretmen: ${t.name}`);
+    }
+
+    function deleteTeacher(id) {
+      state.teachers = state.teachers.filter(x => x.id !== id);
+      syncAllData("Öğretmen kaydı silindi.");
+    }
+
+    function renderTeachersList() {
+      document.getElementById("teachers-list-tbody").innerHTML = state.teachers.map(t => `
+        <tr>
+          <td><strong>${escapeHtml(t.name)}</strong></td>
+          <td>${escapeHtml(t.branch || "-")}</td>
+          <td>${escapeHtml(t.homeroom || "-")}</td>
+          <td>${escapeHtml(t.duty || "-")}</td>
+          <td>${escapeHtml(t.phone || "-")}</td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-teal btn-sm" onclick="selectActiveTeacher('${t.id}')">Aktif Yap</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteTeacher('${t.id}')">Sil</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="6">Kayıtlı öğretmen bulunamadı.</td></tr>`;
+    }
+
+    const dayNames = { 1: "Pazartesi", 2: "Salı", 3: "Çarşamba", 4: "Perşembe", 5: "Cuma" };
+
+    function syncLessonFormOptions() {
+      const periodSel = document.getElementById("lesson-period-input");
+      if (periodSel) {
+        const prev = periodSel.value;
+        periodSel.innerHTML = state.periods.map(p => `<option value="${p.no}">${p.no}. Ders (${p.start} - ${p.end})</option>`).join("");
+        if (prev && [...periodSel.options].some(o => o.value === prev)) periodSel.value = prev;
+      }
+      const classList = document.getElementById("class-datalist");
+      if (classList) classList.innerHTML = state.classes.map(c => `<option value="${escapeAttr(c.name)}"></option>`).join("");
+      const subjectList = document.getElementById("subject-datalist");
+      if (subjectList) {
+        const unique = Array.from(new Set(state.lessons.map(l => l.subject).filter(Boolean)));
+        subjectList.innerHTML = unique.map(s => `<option value="${escapeAttr(s)}"></option>`).join("");
+      }
+    }
+
+    function addLessonFromForm() {
+      const day = Number(document.getElementById("lesson-day-input").value || 1);
+      const period = Number(document.getElementById("lesson-period-input").value || 1);
+      const className = (document.getElementById("lesson-class-input").value || "").trim() || (state.classes[0] && state.classes[0].name) || "9MAKH";
+      const subject = (document.getElementById("lesson-subject-input").value || "").trim();
+      if (!subject) { showToast("Lütfen ders adı girin."); return; }
+      if (!state.classes.some(c => c.name.toLowerCase() === className.toLowerCase())) {
+        state.classes.push({ id: "c_" + Date.now(), name: className, room: "Derslik / Atölye", note: subject });
+      }
+      state.lessons.push({ id: "l_" + Date.now(), day, period, className, subject });
+      document.getElementById("lesson-subject-input").value = "";
+      syncAllData("Ders eklendi ve senkronize edildi.");
+    }
+
+    function deleteLesson(id) {
+      state.lessons = state.lessons.filter(l => l.id !== id);
+      syncAllData("Ders silindi.");
+    }
+
+    function renderSchedules() {
+      const sorted = [...state.lessons].sort((a, b) => (a.day - b.day) || (a.period - b.period));
+      document.getElementById("teacher-schedule-tbody").innerHTML = sorted.map(l => {
+        const p = state.periods.find(x => Number(x.no) === Number(l.period));
+        return `
+          <tr>
+            <td>${dayNames[l.day] || l.day}</td>
+            <td><strong>${p ? `${p.start} - ${p.end}` : `${l.period}. Ders`}</strong></td>
+            <td>${escapeHtml(l.className)}</td>
+            <td>${escapeHtml(l.subject)}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteLesson('${l.id}')">Sil</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      const filterEl = document.getElementById("schedule-class-filter");
+      const prev = filterEl.value;
+      filterEl.innerHTML = `<option value="ALL">Tüm Sınıflar</option>` + state.classes.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+      if (prev) filterEl.value = prev;
+      renderClassSchedule();
+    }
+
+    function renderClassSchedule() {
+      const selected = document.getElementById("schedule-class-filter").value;
+      const list = state.lessons.filter(l => selected === "ALL" || l.className === selected).sort((a, b) => (a.day - b.day) || (a.period - b.period));
+      document.getElementById("class-schedule-tbody").innerHTML = list.map(l => {
+        const p = state.periods.find(x => Number(x.no) === Number(l.period));
+        return `
+          <tr>
+            <td>${dayNames[l.day] || l.day}</td>
+            <td>${p ? `${p.start} - ${p.end}` : `${l.period}. Ders`}</td>
+            <td>${escapeHtml(l.className)}</td>
+            <td>${escapeHtml(l.subject)}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteLesson('${l.id}')">Sil</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function addClassItem() {
+      const name = document.getElementById("new-class-name").value.trim();
+      const room = document.getElementById("new-class-room").value.trim();
+      const note = document.getElementById("new-class-note").value.trim();
+      if (!name) return;
+      state.classes.push({ id: "c_" + Date.now(), name, room: room || "Derslik", note });
+      ["new-class-name", "new-class-room", "new-class-note"].forEach(id => { document.getElementById(id).value = ""; });
+      syncAllData("Sınıf eklendi.");
+    }
+
+    function deleteClassItem(id) {
+      state.classes = state.classes.filter(c => c.id !== id);
+      syncAllData("Sınıf silindi.");
+    }
+
+    function renderClasses() {
+      document.getElementById("classes-list").innerHTML = state.classes.map(c => {
+        const count = state.students.filter(s => s.className === c.name).length;
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px; font-weight:800; color:var(--royal-blue);">
+                ${escapeHtml(c.name)} <span class="badge-teal">${escapeHtml(c.room)}</span> <span class="badge-yellow">${count} Öğrenci</span>
+              </div>
+              <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${escapeHtml(c.note || "")}</div>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="deleteClassItem('${c.id}')">Sil</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncClassSelects() {
+      ["student-class-select", "seating-class-select", "print-class-select"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = state.classes.map(c => `<option value="${escapeAttr(c.name)}">${escapeHtml(c.name)}</option>`).join("");
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      });
+    }
+
+    function addStudent() {
+      const className = document.getElementById("student-class-select").value || (state.classes[0] && state.classes[0].name) || "9MAKF";
+      const no = document.getElementById("stu-no").value.trim();
+      const name = document.getElementById("stu-name").value.trim();
+      const parent = document.getElementById("stu-parent").value.trim();
+      const phone = document.getElementById("stu-phone").value.trim();
+      if (!name) { showToast("Lütfen öğrenci adı girin."); return; }
+      state.students.push({
+        id: "s_" + Date.now(),
+        className,
+        no: no || "-",
+        name,
+        present: true,
+        grade: "",
+        behavior: "",
+        parent,
+        phone
+      });
+      ["stu-no", "stu-name", "stu-parent", "stu-phone"].forEach(id => { document.getElementById(id).value = ""; });
+      syncAllData("Öğrenci eklendi.");
+    }
+
+    function previewBulkStudents() {
+      const parsed = parseSmartStudentLines(document.getElementById("bulk-students-input").value);
+      document.getElementById("bulk-students-preview").textContent = parsed.length
+        ? `Algılanan öğrenci kaydı: ${parsed.length} kişi (${parsed.slice(0, 3).map(x => `${x.no} ${x.name}`).join(", ")})`
+        : "";
+    }
+
+    function importBulkStudents() {
+      const className = document.getElementById("student-class-select").value || (state.classes[0] && state.classes[0].name) || "9MAKF";
+      const parsed = parseSmartStudentLines(document.getElementById("bulk-students-input").value);
+      const skipDup = document.getElementById("stu-skip-dup").checked;
+      if (!parsed.length) { showToast("Yapıştırılacak öğrenci satırı bulunamadı."); return; }
+      let added = 0;
+      parsed.forEach((item, idx) => {
+        if (skipDup) {
+          const exists = state.students.some(s =>
+            s.className === className &&
+            (s.name.toLowerCase() === item.name.toLowerCase() || (item.no !== "-" && s.no === item.no))
+          );
+          if (exists) return;
+        }
+        state.students.push({
+          id: "s_" + Date.now() + "_" + idx,
+          className,
+          no: item.no,
+          name: item.name,
+          present: true,
+          grade: "",
+          behavior: "",
+          parent: item.parent,
+          phone: item.phone
+        });
+        added++;
+      });
+      document.getElementById("bulk-students-input").value = "";
+      document.getElementById("bulk-students-preview").textContent = "";
+      syncAllData(`${added} öğrenci ${className} sınıfına eklendi.`);
+    }
+
+    function clearBulkStudents() {
+      document.getElementById("bulk-students-input").value = "";
+      document.getElementById("bulk-students-preview").textContent = "";
+    }
+
+    function toggleStudentPresent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      s.present = !s.present;
+      syncAllData("Yoklama güncellendi.");
+    }
+
+    function updateStudentField(id, field, value) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      s[field] = value;
+      saveState();
+      renderPrintSheet();
+    }
+
+    function deleteStudent(id) {
+      state.students = state.students.filter(x => x.id !== id);
+      syncAllData("Öğrenci silindi.");
+    }
+
+    function notifyParent(id) {
+      const s = state.students.find(x => x.id === id);
+      if (!s) return;
+      const msg = `Sayın ${s.parent || "Veli"}, ${s.className} sınıfındaki ${s.name} (${s.no}) ${s.present ? "derse katıldı" : "bugünkü derste yok yazıldı"}. Not: ${s.grade || "-"}. (${state.config.schoolName})`;
+      copyTextSafe(msg, "Veli bildirimi kopyalandı.");
+      const cleanPhone = (s.phone || "").replace(/\D/g, "");
+      if (cleanPhone) {
+        window.open(`https://wa.me/${cleanPhone.startsWith("90") ? cleanPhone : "90" + cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      }
+    }
+
+    function renderStudents() {
+      const className = document.getElementById("student-class-select").value;
+      const list = state.students.filter(s => !className || s.className === className);
+      document.getElementById("students-tbody").innerHTML = list.map(s => `
+        <tr>
+          <td>${escapeHtml(s.no)}</td>
+          <td><strong>${escapeHtml(s.name)}</strong></td>
+          <td>
+            <button class="btn btn-sm ${s.present ? "btn-teal" : "btn-danger"}" onclick="toggleStudentPresent('${s.id}')">
+              ${s.present ? "Var" : "Yok"}
+            </button>
+          </td>
+          <td><input type="text" value="${escapeAttr(s.grade)}" style="width:65px;" onchange="updateStudentField('${s.id}', 'grade', this.value)" /></td>
+          <td><input type="text" value="${escapeAttr(s.behavior)}" style="width:140px;" onchange="updateStudentField('${s.id}', 'behavior', this.value)" /></td>
+          <td><button class="btn btn-yellow btn-sm" onclick="notifyParent('${s.id}')">Bildir</button></td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')">Sil</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="7">Bu sınıfta öğrenci kaydı yok.</td></tr>`;
+    }
+
+    function renderSeating() {
+      const className = document.getElementById("seating-class-select").value || "default";
+      const map = state.seating[className] || {};
+      const classStudents = state.students.filter(s => s.className === className);
+      const assignedIds = new Set(Object.values(map));
+      const unassigned = classStudents.filter(s => !assignedIds.has(s.id));
+
+      document.getElementById("seating-unassigned").innerHTML = `<strong style="width:100%; font-size:12px;">Yerleştirilmemiş Öğrenciler:</strong>` +
+        (unassigned.map(s => `
+          <div class="student-chip ${selectedSeatingStudentId === s.id ? "selected" : ""}"
+               draggable="true"
+               ondragstart="onDragStartStudent(event, '${s.id}')"
+               onclick="selectStudentForSeat('${s.id}')">
+            ${escapeHtml(s.no)} - ${escapeHtml(s.name)}
+          </div>
+        `).join("") || `<span style="font-size:12px; color:var(--text-muted);">Tüm öğrenciler yerleştirildi.</span>`);
+
+      const deskCount = Math.max(12, classStudents.length + 4);
+      let html = "";
+      for (let i = 1; i <= deskCount; i++) {
+        const stu = classStudents.find(x => x.id === map[i]);
+        html += `
+          <div class="desk-slot ${stu ? "occupied" : ""}"
+               ondragover="event.preventDefault()"
+               ondrop="onDropToDesk(event, ${i})"
+               onclick="onDeskClick(${i})">
+            <div style="font-size:11px; font-weight:700; color:var(--teal-dark);">Sıra ${i}</div>
+            ${stu
+              ? `<div class="student-chip" draggable="true" ondragstart="onDragStartStudent(event, '${stu.id}')">${escapeHtml(stu.no)} - ${escapeHtml(stu.name)}</div>`
+              : `<div style="font-size:11px; color:var(--text-muted);">Boş</div>`
+            }
+          </div>
+        `;
+      }
+      document.getElementById("seating-grid").innerHTML = html;
+    }
+
+    function onDragStartStudent(ev, studentId) {
+      ev.dataTransfer.setData("text/plain", studentId);
+      selectedSeatingStudentId = studentId;
+    }
+
+    function onDropToDesk(ev, deskIndex) {
+      ev.preventDefault();
+      const id = ev.dataTransfer.getData("text/plain") || selectedSeatingStudentId;
+      if (id) assignStudentToDesk(id, deskIndex);
+    }
+
+    function selectStudentForSeat(studentId) {
+      selectedSeatingStudentId = selectedSeatingStudentId === studentId ? null : studentId;
+      renderSeating();
+    }
+
+    function onDeskClick(deskIndex) {
+      const className = document.getElementById("seating-class-select").value || "default";
+      const map = Object.assign({}, state.seating[className] || {});
+      if (selectedSeatingStudentId) {
+        assignStudentToDesk(selectedSeatingStudentId, deskIndex);
+        selectedSeatingStudentId = null;
+      } else if (map[deskIndex]) {
+        delete map[deskIndex];
+        state.seating[className] = map;
+        syncAllData("Sıra boşaltıldı.");
+      }
+    }
+
+    function assignStudentToDesk(studentId, deskIndex) {
+      const className = document.getElementById("seating-class-select").value || "default";
+      const map = Object.assign({}, state.seating[className] || {});
+      Object.keys(map).forEach(k => { if (map[k] === studentId) delete map[k]; });
+      map[deskIndex] = studentId;
+      state.seating[className] = map;
+      syncAllData("Oturma düzeni güncellendi.");
+    }
+
+    function autoFillSeating() {
+      const className = document.getElementById("seating-class-select").value || "default";
+      const map = {};
+      state.students.filter(s => s.className === className).forEach((s, i) => { map[i + 1] = s.id; });
+      state.seating[className] = map;
+      syncAllData("Otomatik yerleştirildi.");
+    }
+
+    function clearSeating() {
+      const className = document.getElementById("seating-class-select").value || "default";
+      state.seating[className] = {};
+      syncAllData("Oturma düzeni temizlendi.");
+    }
+
+    function addIsgItem() {
+      const inp = document.getElementById("new-isg-text");
+      if (!inp.value.trim()) return;
+      state.isgItems.push({ id: "i_" + Date.now(), text: inp.value.trim(), done: false });
+      inp.value = "";
+      syncAllData("İSG maddesi eklendi.");
+    }
+
+    function toggleIsgItem(id) {
+      const item = state.isgItems.find(x => x.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      syncAllData("İSG durumu güncellendi.");
+    }
+
+    function deleteIsgItem(id) {
+      state.isgItems = state.isgItems.filter(x => x.id !== id);
+      syncAllData("İSG maddesi silindi.");
+    }
+
+    function renderWorkshop() {
+      document.getElementById("isg-list").innerHTML = state.isgItems.map(i => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:9px; margin-bottom:8px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:14px; font-weight:600;">
+            <input type="checkbox" ${i.done ? "checked" : ""} onchange="toggleIsgItem('${i.id}')" />
+            <span style="${i.done ? "text-decoration:line-through; color:#64748B;" : ""}">${escapeHtml(i.text)}</span>
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="deleteIsgItem('${i.id}')">Sil</button>
+        </div>
+      `).join("");
+    }
+
+    function renderPrintSheet() {
+      const className = document.getElementById("print-class-select").value || "";
+      const list = state.students.filter(s => !className || s.className === className);
+      document.getElementById("print-sheet").innerHTML = `
+        <div style="border-bottom:2px solid #000; padding-bottom:10px; margin-bottom:14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <div>
+            <div style="font-size:16px; font-weight:800;">${escapeHtml(state.config.schoolName)}</div>
+            <div style="font-size:13px;">Sınıf: <strong>${escapeHtml(className || "Tümü")}</strong> (${list.length} Öğrenci)</div>
+          </div>
+          <div style="text-align:right; font-size:12px;">
+            <div>Tarih: <strong>${new Date().toLocaleDateString("tr-TR")}</strong></div>
+            <div>Öğretmen: ${escapeHtml(state.config.teacherName)}</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>No</th><th>Ad Soyad</th><th>Yoklama</th><th>Not</th><th>Açıklama</th></tr></thead>
+          <tbody>
+            ${list.map(s => `
+              <tr>
+                <td>${escapeHtml(s.no)}</td>
+                <td>${escapeHtml(s.name)}</td>
+                <td>${s.present ? "Var" : "Yok"}</td>
+                <td>${escapeHtml(s.grade || "-")}</td>
+                <td>${escapeHtml(s.behavior || "-")}</td>
+              </tr>
+            `).join("") || `<tr><td colspan="5">Kayıt yok.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function copyForExcel() {
+      const className = document.getElementById("print-class-select").value || "";
+      const list = state.students.filter(s => !className || s.className === className);
+      const lines = ["No\tAd Soyad\tSınıf\tYoklama\tNot\tAçıklama"];
+      list.forEach(s => lines.push(`${s.no}\t${s.name}\t${s.className}\t${s.present ? "Var" : "Yok"}\t${s.grade || ""}\t${s.behavior || ""}`));
+      copyTextSafe(lines.join("\n"), "Excel formatında kopyalandı.");
+    }
+
+    function copyForWhatsapp() {
+      const className = document.getElementById("print-class-select").value || "";
+      const list = state.students.filter(s => !className || s.className === className);
+      const lines = [`*${className || "Sınıf"} Yoklama Listesi*`];
+      list.forEach(s => lines.push(`• ${s.no} - ${s.name}: ${s.present ? "Var" : "Yok"}`));
+      copyTextSafe(lines.join("\n"), "WhatsApp formatında kopyalandı.");
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MST_Yedek_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Yedek indirildi.");
+    }
+
+    function importBackupJson(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = Object.assign(defaultState(), JSON.parse(reader.result));
+          syncAllData("Yedek geri yüklendi.");
+        } catch (e) {
+          showToast("Geçersiz yedek dosyası.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      document.getElementById("confirm-modal").style.display = "flex";
+    }
+
+    function closeResetModal() {
+      document.getElementById("confirm-modal").style.display = "none";
+    }
+
+    function confirmResetAllData() {
+      closeResetModal();
+      state = defaultState();
+      syncAllData("Tüm veriler sıfırlandı.");
+    }
+
+    function saveConfig() {
+      state.config.schoolName = document.getElementById("cfg-school-name").value.trim() || state.config.schoolName;
+      state.config.teacherName = document.getElementById("cfg-teacher-name").value.trim() || state.config.teacherName;
+      state.config.teacherBranch = document.getElementById("cfg-teacher-branch").value.trim() || state.config.teacherBranch;
+      state.config.bellTone = document.getElementById("cfg-bell-tone").value;
+      state.config.bellVolume = Number(document.getElementById("cfg-bell-volume").value || 0.7);
+      syncAllData("Ayarlar kaydedildi.");
+    }
+
+    function loadConfigInputs() {
+      document.getElementById("cfg-school-name").value = state.config.schoolName || "";
+      document.getElementById("cfg-teacher-name").value = state.config.teacherName || "";
+      document.getElementById("cfg-teacher-branch").value = state.config.teacherBranch || "";
+      document.getElementById("cfg-bell-tone").value = state.config.bellTone || "bell";
+      document.getElementById("cfg-bell-volume").value = state.config.bellVolume || 0.7;
+      document.getElementById("header-teacher-info").textContent = `${state.config.teacherName} • ${state.config.schoolName}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function syncAllData(msg = "") {
+      saveState();
+      renderAll();
+      if (msg) showToast(msg);
+    }
+
+    function renderAll() {
+      syncClassSelects();
+      syncLessonFormOptions();
+      loadConfigInputs();
+      renderHome();
+      renderTeachersList();
+      renderSchedules();
+      renderClasses();
+      renderStudents();
+      renderSeating();
+      renderWorkshop();
+      renderPrintSheet();
+      tickLiveClock();
+    }
+
+    renderAll();
+    setInterval(tickLiveClock, 1000);
+  </script>
+</body>
+</html>
